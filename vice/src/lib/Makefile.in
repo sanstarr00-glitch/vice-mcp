@@ -91,6 +91,7 @@ POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
 @HAVE_USBSID_TRUE@am__append_1 = libusbsiddrv
+@HAVE_RESIDFP_TRUE@am__append_2 = libresidfp
 subdir = src/lib
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/ax_cxx_compile_stdcxx.m4 \
@@ -160,7 +161,7 @@ am__define_uniq_tagged_files = \
   unique=`for i in $$list; do \
     if test -f "$$i"; then echo $$i; else echo $(srcdir)/$$i; fi; \
   done | $(am__uniquify_input)`
-DIST_SUBDIRS = p64 linenoise-ng libzmbv md5 libusbsiddrv
+DIST_SUBDIRS = p64 linenoise-ng libzmbv md5 libusbsiddrv libresidfp
 am__DIST_COMMON = $(srcdir)/Makefile.in $(top_srcdir)/mkinstalldirs
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 am__relativize = \
@@ -298,6 +299,11 @@ PROGRAM_PREFIX = @PROGRAM_PREFIX@
 PROGRAM_SUFFIX = @PROGRAM_SUFFIX@
 RANLIB = @RANLIB@
 RESIDDTVSUB = @RESIDDTVSUB@
+RESIDFPSUB = @RESIDFPSUB@
+RESIDFP_DEP = @RESIDFP_DEP@
+RESIDFP_DIR = @RESIDFP_DIR@
+RESIDFP_INCLUDES = @RESIDFP_INCLUDES@
+RESIDFP_LIBS = @RESIDFP_LIBS@
 RESIDSUB = @RESIDSUB@
 RESID_DEP = @RESID_DEP@
 RESID_DIR = @RESID_DIR@
@@ -423,7 +429,7 @@ xpet_LDFLAGS = @xpet_LDFLAGS@
 xplus4_LDFLAGS = @xplus4_LDFLAGS@
 xscpu64_LDFLAGS = @xscpu64_LDFLAGS@
 xvic_LDFLAGS = @xvic_LDFLAGS@
-SUBDIRS = p64 linenoise-ng libzmbv md5 $(am__append_1)
+SUBDIRS = p64 linenoise-ng libzmbv md5 $(am__append_1) $(am__append_2)
 AM_CFLAGS = @VICE_CFLAGS@
 AM_CXXFLAGS = @VICE_CXXFLAGS@
 noinst_HEADERS = \
@@ -750,6 +756,12 @@ libzmbv:
 .PHONY: libusbsiddrv
 @HAVE_USBSID_TRUE@libusbsiddrv:
 @HAVE_USBSID_TRUE@	(cd libusbsiddrv; $(MAKE))
+
+.PHONY: libresidfp
+@HAVE_RESIDFP_TRUE@libresidfp:
+@HAVE_RESIDFP_TRUE@	(cd libresidfp; $(MAKE))
+
+install installdirs: SUBDIRS := $(filter-out libresidfp, $(SUBDIRS))
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

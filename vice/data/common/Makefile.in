@@ -294,6 +294,11 @@ PROGRAM_PREFIX = @PROGRAM_PREFIX@
 PROGRAM_SUFFIX = @PROGRAM_SUFFIX@
 RANLIB = @RANLIB@
 RESIDDTVSUB = @RESIDDTVSUB@
+RESIDFPSUB = @RESIDFPSUB@
+RESIDFP_DEP = @RESIDFP_DEP@
+RESIDFP_DIR = @RESIDFP_DIR@
+RESIDFP_INCLUDES = @RESIDFP_INCLUDES@
+RESIDFP_LIBS = @RESIDFP_LIBS@
 RESIDSUB = @RESIDSUB@
 RESID_DEP = @RESID_DEP@
 RESID_DIR = @RESID_DIR@
@@ -660,7 +665,7 @@ EXTRA_DIST = $(icon_files) \
 	     $(logo_files) \
 	     $(font_files) \
 	     $(desktop_files) \
-             PetMe-FreeLicense.txt \
+	     PetMe-FreeLicense.txt \
 	     x64.rc \
 	     x64sc.rc \
 	     x64dtv.rc \

@@ -123,9 +123,9 @@ am_libuserport_a_OBJECTS = userport.$(OBJEXT) \
 	userport_ps2mouse.$(OBJEXT) userport_rtc_58321a.$(OBJEXT) \
 	userport_rtc_ds1307.$(OBJEXT) userport_spt_joystick.$(OBJEXT) \
 	userport_superpad64.$(OBJEXT) \
-	userport_synergy_joystick.$(OBJEXT) userport_v8_joystick.$(OBJEXT) \
-	userport_wic64.$(OBJEXT) userport_funmp3.$(OBJEXT) \
-	userport_woj_joystick.$(OBJEXT)
+	userport_synergy_joystick.$(OBJEXT) \
+	userport_v8_joystick.$(OBJEXT) userport_wic64.$(OBJEXT) \
+	userport_funmp3.$(OBJEXT) userport_woj_joystick.$(OBJEXT)
 libuserport_a_OBJECTS = $(am_libuserport_a_OBJECTS)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -312,6 +312,11 @@ PROGRAM_PREFIX = @PROGRAM_PREFIX@
 PROGRAM_SUFFIX = @PROGRAM_SUFFIX@
 RANLIB = @RANLIB@
 RESIDDTVSUB = @RESIDDTVSUB@
+RESIDFPSUB = @RESIDFPSUB@
+RESIDFP_DEP = @RESIDFP_DEP@
+RESIDFP_DIR = @RESIDFP_DIR@
+RESIDFP_INCLUDES = @RESIDFP_INCLUDES@
+RESIDFP_LIBS = @RESIDFP_LIBS@
 RESIDSUB = @RESIDSUB@
 RESID_DEP = @RESID_DEP@
 RESID_DIR = @RESID_DIR@
@@ -571,6 +576,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/userport_spt_joystick.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/userport_superpad64.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/userport_synergy_joystick.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/userport_v8_joystick.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/userport_wic64.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/userport_woj_joystick.Po@am__quote@ # am--include-marker
 
@@ -737,6 +743,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/userport_spt_joystick.Po
 	-rm -f ./$(DEPDIR)/userport_superpad64.Po
 	-rm -f ./$(DEPDIR)/userport_synergy_joystick.Po
+	-rm -f ./$(DEPDIR)/userport_v8_joystick.Po
 	-rm -f ./$(DEPDIR)/userport_wic64.Po
 	-rm -f ./$(DEPDIR)/userport_woj_joystick.Po
 	-rm -f Makefile
@@ -803,6 +810,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/userport_spt_joystick.Po
 	-rm -f ./$(DEPDIR)/userport_superpad64.Po
 	-rm -f ./$(DEPDIR)/userport_synergy_joystick.Po
+	-rm -f ./$(DEPDIR)/userport_v8_joystick.Po
 	-rm -f ./$(DEPDIR)/userport_wic64.Po
 	-rm -f ./$(DEPDIR)/userport_woj_joystick.Po
 	-rm -f Makefile

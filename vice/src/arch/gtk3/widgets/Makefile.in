@@ -131,12 +131,13 @@ am_libwidgets_a_OBJECTS = aciawidget.$(OBJEXT) \
 	drivenowidget.$(OBJEXT) drivesoundwidget.$(OBJEXT) \
 	drivewidgethelpers.$(OBJEXT) extendimagedialog.$(OBJEXT) \
 	ffmpegwidget.$(OBJEXT) hvscstilwidget.$(OBJEXT) \
-	jamdialog.$(OBJEXT) joystickautofirewidget.$(OBJEXT) \
+	jamdialog.$(OBJEXT) joybuttonledwidget.$(OBJEXT) \
+	joyhatledwidget.$(OBJEXT) joystickautofirewidget.$(OBJEXT) \
 	joystickdevicewidget.$(OBJEXT) joystickmenupopup.$(OBJEXT) \
-	kbddebugwidget.$(OBJEXT) kbdhostlayoutwidget.$(OBJEXT) \
-	kbdmappingwidget.$(OBJEXT) kernalrevisionwidget.$(OBJEXT) \
-	keysetdialog.$(OBJEXT) logfilewidget.$(OBJEXT) \
-	machinemodelwidget.$(OBJEXT) \
+	joymapdialog.$(OBJEXT) kbddebugwidget.$(OBJEXT) \
+	kbdhostlayoutwidget.$(OBJEXT) kbdmappingwidget.$(OBJEXT) \
+	kernalrevisionwidget.$(OBJEXT) keysetdialog.$(OBJEXT) \
+	logfilewidget.$(OBJEXT) machinemodelwidget.$(OBJEXT) \
 	machinepowerfrequencywidget.$(OBJEXT) \
 	mididevicewidget.$(OBJEXT) mixerwidget.$(OBJEXT) \
 	petdiagnosticpinwidget.$(OBJEXT) petiosizewidget.$(OBJEXT) \
@@ -166,14 +167,14 @@ am_libwidgets_a_OBJECTS = aciawidget.$(OBJEXT) \
 	settings_ide64.$(OBJEXT) settings_ieee488.$(OBJEXT) \
 	settings_ieeeflash64.$(OBJEXT) settings_io.$(OBJEXT) \
 	settings_isepic.$(OBJEXT) settings_jam.$(OBJEXT) \
-	settings_joystick.$(OBJEXT) settings_keyboard.$(OBJEXT) \
-	settings_ltkernal.$(OBJEXT) settings_magicvoice.$(OBJEXT) \
-	settings_megabyter.$(OBJEXT) settings_megacart.$(OBJEXT) \
-	settings_midi.$(OBJEXT) settings_misc.$(OBJEXT) \
-	settings_minimon.$(OBJEXT) settings_mixer.$(OBJEXT) \
-	settings_mmc64.$(OBJEXT) settings_mmcr.$(OBJEXT) \
-	settings_model.$(OBJEXT) settings_monitor.$(OBJEXT) \
-	settings_netplay.$(OBJEXT) \
+	settings_joymap.$(OBJEXT) settings_joystick.$(OBJEXT) \
+	settings_keyboard.$(OBJEXT) settings_ltkernal.$(OBJEXT) \
+	settings_magicvoice.$(OBJEXT) settings_megabyter.$(OBJEXT) \
+	settings_megacart.$(OBJEXT) settings_midi.$(OBJEXT) \
+	settings_misc.$(OBJEXT) settings_minimon.$(OBJEXT) \
+	settings_mixer.$(OBJEXT) settings_mmc64.$(OBJEXT) \
+	settings_mmcr.$(OBJEXT) settings_model.$(OBJEXT) \
+	settings_monitor.$(OBJEXT) settings_netplay.$(OBJEXT) \
 	settings_petcolourgraphics.$(OBJEXT) settings_petdww.$(OBJEXT) \
 	settings_pethre.$(OBJEXT) settings_petreu.$(OBJEXT) \
 	settings_plus4digiblaster.$(OBJEXT) settings_printer.$(OBJEXT) \
@@ -248,6 +249,8 @@ am__depfiles_remade = ./$(DEPDIR)/aciawidget.Po \
 	./$(DEPDIR)/drivewidgethelpers.Po \
 	./$(DEPDIR)/extendimagedialog.Po ./$(DEPDIR)/ffmpegwidget.Po \
 	./$(DEPDIR)/hvscstilwidget.Po ./$(DEPDIR)/jamdialog.Po \
+	./$(DEPDIR)/joybuttonledwidget.Po \
+	./$(DEPDIR)/joyhatledwidget.Po ./$(DEPDIR)/joymapdialog.Po \
 	./$(DEPDIR)/joystickautofirewidget.Po \
 	./$(DEPDIR)/joystickdevicewidget.Po \
 	./$(DEPDIR)/joystickmenupopup.Po ./$(DEPDIR)/kbddebugwidget.Po \
@@ -298,6 +301,7 @@ am__depfiles_remade = ./$(DEPDIR)/aciawidget.Po \
 	./$(DEPDIR)/settings_ide64.Po ./$(DEPDIR)/settings_ieee488.Po \
 	./$(DEPDIR)/settings_ieeeflash64.Po ./$(DEPDIR)/settings_io.Po \
 	./$(DEPDIR)/settings_isepic.Po ./$(DEPDIR)/settings_jam.Po \
+	./$(DEPDIR)/settings_joymap.Po \
 	./$(DEPDIR)/settings_joystick.Po \
 	./$(DEPDIR)/settings_keyboard.Po \
 	./$(DEPDIR)/settings_ltkernal.Po \
@@ -553,6 +557,11 @@ PROGRAM_PREFIX = @PROGRAM_PREFIX@
 PROGRAM_SUFFIX = @PROGRAM_SUFFIX@
 RANLIB = @RANLIB@
 RESIDDTVSUB = @RESIDDTVSUB@
+RESIDFPSUB = @RESIDFPSUB@
+RESIDFP_DEP = @RESIDFP_DEP@
+RESIDFP_DIR = @RESIDFP_DIR@
+RESIDFP_INCLUDES = @RESIDFP_INCLUDES@
+RESIDFP_LIBS = @RESIDFP_LIBS@
 RESIDSUB = @RESIDSUB@
 RESID_DEP = @RESID_DEP@
 RESID_DIR = @RESID_DIR@
@@ -749,9 +758,12 @@ libwidgets_a_SOURCES = \
 	ffmpegwidget.c \
 	hvscstilwidget.c \
 	jamdialog.c \
+	joybuttonledwidget.c \
+	joyhatledwidget.c \
 	joystickautofirewidget.c \
 	joystickdevicewidget.c \
 	joystickmenupopup.c \
+	joymapdialog.c \
 	kbddebugwidget.c \
 	kbdhostlayoutwidget.c \
 	kbdmappingwidget.c \
@@ -812,6 +824,7 @@ libwidgets_a_SOURCES = \
 	settings_io.c \
 	settings_isepic.c \
 	settings_jam.c \
+	settings_joymap.c \
 	settings_joystick.c \
 	settings_keyboard.c \
 	settings_ltkernal.c \
@@ -922,6 +935,9 @@ EXTRA_DIST = \
 	ffmpegwidget.h \
 	hvscstilwidget.h \
 	jamdialog.h \
+	joybuttonledwidget.h \
+	joyhatledwidget.h \
+	joymapdialog.h \
 	joystickautofirewidget.h \
 	joystickdevicewidget.h \
 	joystickmenupopup.h \
@@ -985,6 +1001,7 @@ EXTRA_DIST = \
 	settings_io.h \
 	settings_isepic.h \
 	settings_jam.h \
+	settings_joymap.h \
 	settings_joystick.h \
 	settings_keyboard.h \
 	settings_ltkernal.h \
@@ -1142,6 +1159,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ffmpegwidget.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hvscstilwidget.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/jamdialog.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/joybuttonledwidget.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/joyhatledwidget.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/joymapdialog.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/joystickautofirewidget.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/joystickdevicewidget.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/joystickmenupopup.Po@am__quote@ # am--include-marker
@@ -1205,6 +1225,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/settings_io.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/settings_isepic.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/settings_jam.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/settings_joymap.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/settings_joystick.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/settings_keyboard.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/settings_ltkernal.Po@am__quote@ # am--include-marker
@@ -1531,6 +1552,9 @@ distclean: distclean-recursive
 	-rm -f ./$(DEPDIR)/ffmpegwidget.Po
 	-rm -f ./$(DEPDIR)/hvscstilwidget.Po
 	-rm -f ./$(DEPDIR)/jamdialog.Po
+	-rm -f ./$(DEPDIR)/joybuttonledwidget.Po
+	-rm -f ./$(DEPDIR)/joyhatledwidget.Po
+	-rm -f ./$(DEPDIR)/joymapdialog.Po
 	-rm -f ./$(DEPDIR)/joystickautofirewidget.Po
 	-rm -f ./$(DEPDIR)/joystickdevicewidget.Po
 	-rm -f ./$(DEPDIR)/joystickmenupopup.Po
@@ -1594,6 +1618,7 @@ distclean: distclean-recursive
 	-rm -f ./$(DEPDIR)/settings_io.Po
 	-rm -f ./$(DEPDIR)/settings_isepic.Po
 	-rm -f ./$(DEPDIR)/settings_jam.Po
+	-rm -f ./$(DEPDIR)/settings_joymap.Po
 	-rm -f ./$(DEPDIR)/settings_joystick.Po
 	-rm -f ./$(DEPDIR)/settings_keyboard.Po
 	-rm -f ./$(DEPDIR)/settings_ltkernal.Po
@@ -1747,6 +1772,9 @@ maintainer-clean: maintainer-clean-recursive
 	-rm -f ./$(DEPDIR)/ffmpegwidget.Po
 	-rm -f ./$(DEPDIR)/hvscstilwidget.Po
 	-rm -f ./$(DEPDIR)/jamdialog.Po
+	-rm -f ./$(DEPDIR)/joybuttonledwidget.Po
+	-rm -f ./$(DEPDIR)/joyhatledwidget.Po
+	-rm -f ./$(DEPDIR)/joymapdialog.Po
 	-rm -f ./$(DEPDIR)/joystickautofirewidget.Po
 	-rm -f ./$(DEPDIR)/joystickdevicewidget.Po
 	-rm -f ./$(DEPDIR)/joystickmenupopup.Po
@@ -1810,6 +1838,7 @@ maintainer-clean: maintainer-clean-recursive
 	-rm -f ./$(DEPDIR)/settings_io.Po
 	-rm -f ./$(DEPDIR)/settings_isepic.Po
 	-rm -f ./$(DEPDIR)/settings_jam.Po
+	-rm -f ./$(DEPDIR)/settings_joymap.Po
 	-rm -f ./$(DEPDIR)/settings_joystick.Po
 	-rm -f ./$(DEPDIR)/settings_keyboard.Po
 	-rm -f ./$(DEPDIR)/settings_ltkernal.Po

@@ -121,12 +121,11 @@ am_libjoyport_a_OBJECTS = bbrtc.$(OBJEXT) cardkey.$(OBJEXT) \
 	joyport_diag_586220_harness.$(OBJEXT) joyport_io_sim.$(OBJEXT) \
 	joystick.$(OBJEXT) lightpen.$(OBJEXT) mouse.$(OBJEXT) \
 	mouse_1351.$(OBJEXT) mouse_digital.$(OBJEXT) \
-	mouse_neos.$(OBJEXT) \
-	mouse_paddle.$(OBJEXT) mouse_quadrature.$(OBJEXT) \
-	multijoy.$(OBJEXT) ninja_snespad.$(OBJEXT) \
-	paperclip64.$(OBJEXT) paperclip64e.$(OBJEXT) \
-	paperclip64sc.$(OBJEXT) paperclip2.$(OBJEXT) \
-	powerpad.$(OBJEXT) protopad.$(OBJEXT) \
+	mouse_neos.$(OBJEXT) mouse_paddle.$(OBJEXT) \
+	mouse_quadrature.$(OBJEXT) multijoy.$(OBJEXT) \
+	ninja_snespad.$(OBJEXT) paperclip64.$(OBJEXT) \
+	paperclip64e.$(OBJEXT) paperclip64sc.$(OBJEXT) \
+	paperclip2.$(OBJEXT) powerpad.$(OBJEXT) protopad.$(OBJEXT) \
 	rushware_keypad.$(OBJEXT) sampler2bit.$(OBJEXT) \
 	sampler4bit.$(OBJEXT) script64_dongle.$(OBJEXT) \
 	spaceballs.$(OBJEXT) trapthem_snespad.$(OBJEXT) \
@@ -155,15 +154,15 @@ am__depfiles_remade = ./$(DEPDIR)/bbrtc.Po ./$(DEPDIR)/cardkey.Po \
 	./$(DEPDIR)/joyport_io_sim.Po ./$(DEPDIR)/joystick.Po \
 	./$(DEPDIR)/lightpen.Po ./$(DEPDIR)/mouse.Po \
 	./$(DEPDIR)/mouse_1351.Po ./$(DEPDIR)/mouse_digital.Po \
-	./$(DEPDIR)/mouse_neos.Po \
-	./$(DEPDIR)/mouse_paddle.Po ./$(DEPDIR)/mouse_quadrature.Po \
-	./$(DEPDIR)/multijoy.Po ./$(DEPDIR)/ninja_snespad.Po \
-	./$(DEPDIR)/paperclip2.Po ./$(DEPDIR)/paperclip64.Po \
-	./$(DEPDIR)/paperclip64e.Po ./$(DEPDIR)/paperclip64sc.Po \
-	./$(DEPDIR)/powerpad.Po ./$(DEPDIR)/protopad.Po \
-	./$(DEPDIR)/rushware_keypad.Po ./$(DEPDIR)/sampler2bit.Po \
-	./$(DEPDIR)/sampler4bit.Po ./$(DEPDIR)/script64_dongle.Po \
-	./$(DEPDIR)/spaceballs.Po ./$(DEPDIR)/trapthem_snespad.Po \
+	./$(DEPDIR)/mouse_neos.Po ./$(DEPDIR)/mouse_paddle.Po \
+	./$(DEPDIR)/mouse_quadrature.Po ./$(DEPDIR)/multijoy.Po \
+	./$(DEPDIR)/ninja_snespad.Po ./$(DEPDIR)/paperclip2.Po \
+	./$(DEPDIR)/paperclip64.Po ./$(DEPDIR)/paperclip64e.Po \
+	./$(DEPDIR)/paperclip64sc.Po ./$(DEPDIR)/powerpad.Po \
+	./$(DEPDIR)/protopad.Po ./$(DEPDIR)/rushware_keypad.Po \
+	./$(DEPDIR)/sampler2bit.Po ./$(DEPDIR)/sampler4bit.Po \
+	./$(DEPDIR)/script64_dongle.Po ./$(DEPDIR)/spaceballs.Po \
+	./$(DEPDIR)/trapthem_snespad.Po \
 	./$(DEPDIR)/vizawrite64_dongle.Po \
 	./$(DEPDIR)/waasoft_dongle.Po
 am__mv = mv -f
@@ -316,6 +315,11 @@ PROGRAM_PREFIX = @PROGRAM_PREFIX@
 PROGRAM_SUFFIX = @PROGRAM_SUFFIX@
 RANLIB = @RANLIB@
 RESIDDTVSUB = @RESIDDTVSUB@
+RESIDFPSUB = @RESIDFPSUB@
+RESIDFP_DEP = @RESIDFP_DEP@
+RESIDFP_DIR = @RESIDFP_DIR@
+RESIDFP_INCLUDES = @RESIDFP_INCLUDES@
+RESIDFP_LIBS = @RESIDFP_LIBS@
 RESIDSUB = @RESIDSUB@
 RESID_DEP = @RESID_DEP@
 RESID_DIR = @RESID_DIR@
@@ -587,6 +591,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/lightpen.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mouse.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mouse_1351.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mouse_digital.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mouse_neos.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mouse_paddle.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mouse_quadrature.Po@am__quote@ # am--include-marker
@@ -764,6 +769,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/lightpen.Po
 	-rm -f ./$(DEPDIR)/mouse.Po
 	-rm -f ./$(DEPDIR)/mouse_1351.Po
+	-rm -f ./$(DEPDIR)/mouse_digital.Po
 	-rm -f ./$(DEPDIR)/mouse_neos.Po
 	-rm -f ./$(DEPDIR)/mouse_paddle.Po
 	-rm -f ./$(DEPDIR)/mouse_quadrature.Po
@@ -841,6 +847,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/lightpen.Po
 	-rm -f ./$(DEPDIR)/mouse.Po
 	-rm -f ./$(DEPDIR)/mouse_1351.Po
+	-rm -f ./$(DEPDIR)/mouse_digital.Po
 	-rm -f ./$(DEPDIR)/mouse_neos.Po
 	-rm -f ./$(DEPDIR)/mouse_paddle.Po
 	-rm -f ./$(DEPDIR)/mouse_quadrature.Po

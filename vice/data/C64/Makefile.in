@@ -265,6 +265,11 @@ PROGRAM_PREFIX = @PROGRAM_PREFIX@
 PROGRAM_SUFFIX = @PROGRAM_SUFFIX@
 RANLIB = @RANLIB@
 RESIDDTVSUB = @RESIDDTVSUB@
+RESIDFPSUB = @RESIDFPSUB@
+RESIDFP_DEP = @RESIDFP_DEP@
+RESIDFP_DIR = @RESIDFP_DIR@
+RESIDFP_INCLUDES = @RESIDFP_INCLUDES@
+RESIDFP_LIBS = @RESIDFP_LIBS@
 RESIDSUB = @RESIDSUB@
 RESID_DEP = @RESID_DEP@
 RESID_DIR = @RESID_DIR@
@@ -459,11 +464,6 @@ gtk3_keymaps = \
 	gtk3_pos_bmc64.vkm
 
 sdl_keymaps = \
-	sdl_joymap_ps3.vjm \
-	sdl_joymap_thec64.vjm \
-	sdl_joymap_keyrah_v3.vjm \
-	sdl_joymap_xbox360.vjm \
-	sdl_joymap_8bitdo_6b.vjm \
 	sdl_pos.vkm \
 	sdl_pos_uk.vkm \
 	sdl_pos_ch.vkm \

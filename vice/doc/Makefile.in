@@ -325,6 +325,11 @@ PROGRAM_PREFIX = @PROGRAM_PREFIX@
 PROGRAM_SUFFIX = @PROGRAM_SUFFIX@
 RANLIB = @RANLIB@
 RESIDDTVSUB = @RESIDDTVSUB@
+RESIDFPSUB = @RESIDFPSUB@
+RESIDFP_DEP = @RESIDFP_DEP@
+RESIDFP_DIR = @RESIDFP_DIR@
+RESIDFP_INCLUDES = @RESIDFP_INCLUDES@
+RESIDFP_LIBS = @RESIDFP_LIBS@
 RESIDSUB = @RESIDSUB@
 RESID_DEP = @RESID_DEP@
 RESID_DIR = @RESID_DIR@
@@ -463,7 +468,8 @@ MISC_DOX = \
 	gpl.texi
 
 TEXI_TOOLS = \
-	fixdates.sh
+	fixdates.sh \
+	snapshots-extract.sh
 
 DOC_TOOLS = \
 	checkdoc.c \
@@ -841,6 +847,7 @@ uninstall-am: uninstall-dist_docDATA
 #if 0
 $(builddir)/vice.txt:	.vice-texi-charset-ok
 	touch vicetmp.txt
+	@$(srcdir)/snapshots-extract.sh
 	LC_ALL=C $(MAKEINFO) -D$(PLATFORM_DOX_FLAGS) -o vicetmp.txt --no-validate --no-headers $(srcdir)/vice.texi
 	$(srcdir)/fixdox.sh txt <vicetmp.txt | LC_ALL=C sed 's/ \+$$//' >$(builddir)/vice.txt
 	rm -f vicetmp.txt
@@ -849,6 +856,7 @@ $(builddir)/vice.txt:	.vice-texi-charset-ok
 @ENABLE_PDF_DOCS_TRUE@$(builddir)/vice.pdf:	.vice-texi-charset-ok
 @ENABLE_PDF_DOCS_TRUE@	@LC_ALL=C sed 's/@heading NO WARRANTY/@center NO WARRANTY/g' <$(srcdir)/vice.texi >vicepdf.texi
 @ENABLE_PDF_DOCS_TRUE@	@$(srcdir)/fixdates.sh vicepdf.texi `grep "VICEDATE_YEAR " $(top_srcdir)/src/vicedate.h | cut -d " " -f 3`
+@ENABLE_PDF_DOCS_TRUE@	@$(srcdir)/snapshots-extract.sh
 @ENABLE_PDF_DOCS_TRUE@	@if $(AM_V_P); then \
 @ENABLE_PDF_DOCS_TRUE@		LC_ALL=C $(TEXI2DVI) -I $(srcdir) -V --clean --pdf "--texinfo=@set $(PLATFORM_DOX_FLAGS) " -o $(builddir)/vice.pdf vicepdf.texi; \
 @ENABLE_PDF_DOCS_TRUE@	else \
