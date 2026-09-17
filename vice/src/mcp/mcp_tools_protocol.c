@@ -368,7 +368,8 @@ cJSON* mcp_tool_tools_list(cJSON *params)
                    strcmp(name, "vice.checkpoint.list") == 0 ||
                    strcmp(name, "vice.vicii.get_state") == 0 ||
                    strcmp(name, "vice.sid.get_state") == 0 ||
-                   strcmp(name, "vice.display.get_dimensions") == 0) {
+                   strcmp(name, "vice.display.get_dimensions") == 0 ||
+                   strcmp(name, "vice.display.record_stop") == 0) {
             /* Tools with truly no parameters */
             schema = mcp_schema_empty();
 
@@ -460,6 +461,13 @@ cJSON* mcp_tool_tools_list(cJSON *params)
             cJSON_AddItemToObject(props, "run_after", mcp_prop_boolean("Resume execution after reset (default: true)"));
             /* No required params - all optional */
             schema = mcp_schema_object(props, NULL);
+
+        } else if (strcmp(name, "vice.display.record_start") == 0) {
+            props = cJSON_CreateObject();
+            cJSON_AddItemToObject(props, "path", mcp_prop_string("Output media file, e.g. /tmp/run.mp4 (container from FFMPEGFormat, default mp4)"));
+            required = cJSON_CreateArray();
+            cJSON_AddItemToArray(required, cJSON_CreateString("path"));
+            schema = mcp_schema_object(props, required);
 
         } else if (strcmp(name, "vice.display.screenshot") == 0) {
             props = cJSON_CreateObject();

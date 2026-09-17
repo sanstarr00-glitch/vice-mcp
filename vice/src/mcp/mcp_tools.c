@@ -99,6 +99,8 @@ const mcp_tool_t tool_registry[] = {
     /* Phase 2.5: Display Capture */
     { "vice.display.screenshot", "Capture screenshot (to file or base64)", mcp_tool_display_screenshot },
     { "vice.display.get_dimensions", "Get display dimensions", mcp_tool_display_get_dimensions },
+    { "vice.display.record_start", "Start recording video+audio to a media file via the ffmpeg executable (emulated time, sound chips included)", mcp_tool_display_record_start },
+    { "vice.display.record_stop", "Stop a running video recording and finalize the file", mcp_tool_display_record_stop },
 
     /* Phase 3.1: Input Control */
     { "vice.keyboard.type", "Type text (uppercase ASCII displays as uppercase on C64 by default)", mcp_tool_keyboard_type },

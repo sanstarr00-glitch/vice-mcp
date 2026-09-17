@@ -148,6 +148,8 @@ extern cJSON* mcp_tool_autostart(cJSON *params);
 /* Tool handlers - Phase 2.5: Display Capture */
 extern cJSON* mcp_tool_display_screenshot(cJSON *params);
 extern cJSON* mcp_tool_display_get_dimensions(cJSON *params);
+extern cJSON* mcp_tool_display_record_start(cJSON *params);
+extern cJSON* mcp_tool_display_record_stop(cJSON *params);
 
 /* Tool handlers - Phase 3.1: Input Control */
 extern cJSON* mcp_tool_keyboard_type(cJSON *params);

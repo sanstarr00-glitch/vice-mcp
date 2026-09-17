@@ -260,3 +260,62 @@ cJSON* mcp_tool_display_get_dimensions(cJSON *params)
 
     return response;
 }
+
+/* Video recording (added for FABULA videos, 17.09.2026).
+ *
+ * Uses VICE's own "FFMPEG" gfxoutput driver (ffmpegexedrv.c), the same
+ * one the GTK "Save media file" dialog uses: frames and the mixed sound
+ * output are written in EMULATED time, so picture and sound stay in sync
+ * even if the host falls behind, and every sound chip - SID, samplers,
+ * the FunMP3 userport device - is in the soundtrack. Needs an "ffmpeg"
+ * executable in PATH.
+ */
+cJSON* mcp_tool_display_record_start(cJSON *params)
+{
+    cJSON *response, *path_item;
+    struct video_canvas_s *canvas;
+
+    path_item = cJSON_GetObjectItem(params, "path");
+    if (path_item == NULL || !cJSON_IsString(path_item) ||
+        path_item->valuestring[0] == '\0') {
+        return mcp_error(MCP_ERROR_INVALID_PARAMS, "path is required");
+    }
+    if (screenshot_is_recording()) {
+        return mcp_error(MCP_ERROR_INVALID_PARAMS, "a recording is already running");
+    }
+    canvas = machine_video_canvas_get(0);
+    if (canvas == NULL) {
+        return mcp_error(MCP_ERROR_INTERNAL_ERROR, "Cannot get video canvas");
+    }
+    log_message(mcp_tools_log, "Start recording: %s", path_item->valuestring);
+    if (screenshot_save("FFMPEG", path_item->valuestring, canvas) != 0 ||
+        !screenshot_is_recording()) {
+        return mcp_error(MCP_ERROR_INTERNAL_ERROR,
+                         "Recording did not start (is ffmpeg in PATH?)");
+    }
+    response = cJSON_CreateObject();
+    if (response == NULL) {
+        return mcp_error(MCP_ERROR_INTERNAL_ERROR, "Out of memory");
+    }
+    cJSON_AddStringToObject(response, "status", "recording");
+    cJSON_AddStringToObject(response, "path", path_item->valuestring);
+    return response;
+}
+
+cJSON* mcp_tool_display_record_stop(cJSON *params)
+{
+    cJSON *response;
+    int was = screenshot_is_recording();
+
+    (void)params;
+    if (was) {
+        log_message(mcp_tools_log, "Stop recording");
+        screenshot_stop_recording();
+    }
+    response = cJSON_CreateObject();
+    if (response == NULL) {
+        return mcp_error(MCP_ERROR_INTERNAL_ERROR, "Out of memory");
+    }
+    cJSON_AddStringToObject(response, "status", was ? "stopped" : "not_recording");
+    return response;
+}
