@@ -32,3 +32,10 @@ config.status
 # Local MCP test binaries
 /vice/src/mcp/tests/test_mcp_tools
 /vice/src/mcp/tests/test_mcp_transport
+
+# Local in-tree build outputs and packages (not sources)
+/vice/build/src/
+/vice/build2/
+/headless/
+/headless.zip
+/*.log
