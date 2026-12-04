@@ -119,6 +119,19 @@ static uint8_t cregs[0x2f];
 static uint8_t last_color_reg;
 static uint8_t last_color_value;
 
+/* The turbo's writes (vicii.sub_*), applied pixel by pixel: sub_pos is the pixel of the current cycle from which
+   a write counts; what is beyond pixel 7 waits for the next cycle. */
+#define SUB_MAX 64
+static int sub_n = 0;
+static uint8_t sub_reg[SUB_MAX];
+static uint8_t sub_value[SUB_MAX];
+static int sub_pos[SUB_MAX];
+static int sub_next = 0;
+
+/* Pixels from a turbo write to its colour on the screen. Measured against an Ultimate 64-II (FABULA U64's picture
+   starts at x 29 of the 384-wide frame of its video stream, 04.12.2026). */
+#define SUB_LATENCY 1
+
 static unsigned int cycle_flags_pipe;
 
 void vicii_monitor_colreg_store(int reg, int value)
@@ -605,9 +618,22 @@ static DRAW_INLINE void update_cregs(void)
     vicii.last_color_reg = 0xff;
 }
 
+/* the turbo's writes that count from pixel i on (in the order they were made) */
+static DRAW_INLINE void apply_sub(int i)
+{
+    while (sub_next < sub_n && sub_pos[sub_next] <= i) {
+        cregs[sub_reg[sub_next]] = sub_value[sub_next];
+        sub_next++;
+    }
+}
+
 static DRAW_INLINE void draw_colors_6569(int offs, int i)
 {
     int lookup_index;
+
+    if (sub_n) {
+        apply_sub(i);
+    }
 
     /* resolve any unresolved colors */
     lookup_index = (i + 1) & 0x07;
@@ -622,6 +648,10 @@ static DRAW_INLINE void draw_colors_6569(int offs, int i)
 static DRAW_INLINE void draw_colors_8565(int offs, int i)
 {
     int lookup_index;
+
+    if (sub_n) {
+        apply_sub(i);
+    }
 
     lookup_index = i;
     /* resolve any unresolved colors */
@@ -653,6 +683,22 @@ static DRAW_INLINE void draw_colors8(void)
         cregs[last_color_reg] = last_color_value;
     }
 
+    /* the turbo's writes since the last cycle: no bus in between (U64-II, VIC-II in the FPGA), so they count in
+       this very cycle, each from its own pixel on - unlike a 1 MHz bus write, which the code above applies a
+       cycle later. Measured against an Ultimate 64-II: FABULA U64's picture starts there 13 pixels further left
+       than with the bus delay (04.12.2026). */
+    if (vicii.sub_n) {
+        int k;
+        for (k = 0; k < vicii.sub_n && sub_n < SUB_MAX; k++) {
+            sub_reg[sub_n] = vicii.sub_reg[k];
+            sub_value[sub_n] = vicii.sub_value[k];
+            sub_pos[sub_n] = vicii.sub_pixel[k] + SUB_LATENCY;
+            sub_n++;
+        }
+        vicii.sub_n = 0;
+    }
+    sub_next = 0;
+
     /* render pixels */
     if (vicii.color_latency) {
         draw_colors_6569(offs, 0);
@@ -675,6 +721,16 @@ static DRAW_INLINE void draw_colors8(void)
     }
     vicii.dbuf_offset += 8;
 
+    if (sub_n) {
+        /* keep what counts from a later pixel for the next cycle */
+        int k, m = 0;
+        for (k = sub_next; k < sub_n; k++, m++) {
+            sub_reg[m] = sub_reg[k];
+            sub_value[m] = sub_value[k];
+            sub_pos[m] = sub_pos[k] - 8;
+        }
+        sub_n = m;
+    }
     update_cregs();
 }
 
@@ -722,6 +778,8 @@ void vicii_draw_cycle_init(void)
     }
     vicii.last_color_reg = 0xff;
     last_color_reg = 0xff;
+    sub_n = 0;
+    sub_next = 0;
 
     cycle_flags_pipe = 0;
 }
@@ -861,4 +919,10 @@ int vicii_draw_cycle_snapshot_read(snapshot_module_t *m)
     }
 
     return 0;
+}
+
+/* x64sc CPU turbo (mainc64cpu.c): register stores at a pixel inside the cycle */
+void vicii_store_subpixel(int pixel)
+{
+    vicii.store_pixel = pixel;
 }

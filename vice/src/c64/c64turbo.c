@@ -38,13 +38,31 @@
 
 int maincpu_turbo_div = 1;
 int maincpu_turbo_cycle = 0;
+int maincpu_turbo_rate = 0;
+int maincpu_turbo_acc = 0;
+
+/* The U64-II at "64 MHz" does 63 CPU cycles per system cycle, not 64: FABULA U64's raster line (2564 CPU cycles
+   of $D020 writes) is 325 pixels wide on the machine (Ultimate 64-II, 3.15a, video stream, 04.12.2026), and where
+   a pixel is stretched (every ~62 written pixels) fits 63 exactly, 63.1 does not. ENTWURF.md of u64plus measured
+   61 MHz with CIA timer A. Taken as the same share (63/64) at every speed. */
+#define U64II_RATE_PER_64 63
 int c64turbo_badlines = 1;
 int c64turbo_io_check = 0;
 
-/* U64 speed index ($D031 bits 0-3) to MHz */
-static const int turbo_speeds[16] = {
+/* U64 speed index ($D031 bits 0-3) to MHz (firmware u64_config.cc: speeds_u64, speeds_u64ii) */
+static const int turbo_speeds_u64[16] = {
     1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48
 };
+static const int turbo_speeds_u64ii[16] = {
+    1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 64
+};
+static const int *turbo_speeds = turbo_speeds_u64;
+
+/* TurboModel: 0 Ultimate 64 (as vice-gsync), 1 Ultimate 64-II: its speed table (up to 64 MHz), and writes to the
+   VIC-II do not wait for the 1 MHz bus. FABULA U64 draws 320 points per raster line by writing $D020 every 8 CPU
+   cycles at 64 MHz, on a U64-II (C64U Christmas demo technique); reads still wait (its "bit $de00" aligns the CPU to
+   the bus that way). */
+int c64turbo_u64ii = 0;
 
 /* Resources */
 static int turbo_mode_res = MAINCPU_TURBO_MODE_OFF;
@@ -97,6 +115,13 @@ static void turbo_apply(void)
     }
 
     maincpu_turbo_div = div;
+    if (c64turbo_u64ii && div > 1) {
+        maincpu_turbo_rate = div * U64II_RATE_PER_64;
+        maincpu_turbo_acc = 0;
+        C64TURBO_NEXT_DIV();
+    } else {
+        maincpu_turbo_rate = 0;
+    }
     c64turbo_badlines = (div > 1) ? badlines : 1;
     if (div == 1) {
         maincpu_turbo_cycle = 0;
@@ -244,6 +269,20 @@ static int set_turbo_mode(int val, void *param)
     return 0;
 }
 
+static int set_turbo_model(int val, void *param)
+{
+    if (val < 0 || val > 1) {
+        return -1;
+    }
+    c64turbo_u64ii = val;
+    turbo_speeds = val ? turbo_speeds_u64ii : turbo_speeds_u64;
+    if (turbo_speed_index(turbo_speed_res) < 0) {
+        turbo_speed_res = 1;
+    }
+    turbo_load(1);
+    return 0;
+}
+
 static int set_turbo_speed(int val, void *param)
 {
     if (turbo_speed_index(val) < 0) {
@@ -274,6 +313,8 @@ static int set_turbo_iec_slowdown(int val, void *param)
 static const resource_int_t resources_int[] = {
     { "TurboMode", MAINCPU_TURBO_MODE_OFF, RES_EVENT_SAME, NULL,
       &turbo_mode_res, set_turbo_mode, NULL },
+    { "TurboModel", 0, RES_EVENT_SAME, NULL,
+      &c64turbo_u64ii, set_turbo_model, NULL },
     { "TurboSpeed", 4, RES_EVENT_SAME, NULL,
       &turbo_speed_res, set_turbo_speed, NULL },
     { "TurboBadlines", 1, RES_EVENT_SAME, NULL,
@@ -293,9 +334,12 @@ static const cmdline_option_t cmdline_options[] =
     { "-turbomode", SET_RESOURCE, CMDLINE_ATTRIB_NEED_ARGS,
       NULL, NULL, "TurboMode", NULL,
       "<Mode>", "Set CPU turbo mode (Ultimate 64 style): (0: Off, 1: Manual, 2: U64 turbo registers ($D031), 3: Turbo enable bit ($D030))" },
+    { "-turbomodel", SET_RESOURCE, CMDLINE_ATTRIB_NEED_ARGS,
+      NULL, NULL, "TurboModel", NULL,
+      "<0-1>", "CPU turbo like: 0 Ultimate 64 (up to 48 MHz), 1 Ultimate 64-II (up to 64 MHz, VIC-II writes at CPU speed)" },
     { "-turbospeed", SET_RESOURCE, CMDLINE_ATTRIB_NEED_ARGS,
       NULL, NULL, "TurboSpeed", NULL,
-      "<MHz>", "Set CPU turbo speed: 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40 or 48 MHz" },
+      "<MHz>", "Set CPU turbo speed: 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40 or 48 MHz (U64-II: 64, no 5)" },
     { "-turbobadlines", SET_RESOURCE, CMDLINE_ATTRIB_NONE,
       NULL, NULL, "TurboBadlines", (resource_value_t)1,
       NULL, "Enable badline timing in turbo mode (the CPU halts during VIC-II DMA)" },

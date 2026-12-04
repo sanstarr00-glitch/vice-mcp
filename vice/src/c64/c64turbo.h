@@ -56,6 +56,22 @@ extern int maincpu_turbo_cycle;
 /* the CPU halts while the VIC-II holds BA low (badline timing) */
 extern int c64turbo_badlines;
 
+/* Fractional CPU cycles per system cycle (U64-II): maincpu_turbo_div alternates so that on average there are
+   maincpu_turbo_rate / 64 of them; 0: maincpu_turbo_div stays as it is */
+extern int maincpu_turbo_rate;
+extern int maincpu_turbo_acc;
+
+/* the next system cycle's maincpu_turbo_div (only when maincpu_turbo_rate != 0) */
+#define C64TURBO_NEXT_DIV()                                          \
+    do {                                                             \
+        maincpu_turbo_acc += maincpu_turbo_rate;                     \
+        maincpu_turbo_div = maincpu_turbo_acc >> 6;                  \
+        maincpu_turbo_acc &= 63;                                     \
+    } while (0)
+
+/* TurboModel 1: Ultimate 64-II (speed table to 64 MHz, VIC-II writes at CPU speed) */
+extern int c64turbo_u64ii;
+
 /* I/O accesses must go through the turbo (I/O bus timing, registers, IEC) */
 extern int c64turbo_io_check;
 

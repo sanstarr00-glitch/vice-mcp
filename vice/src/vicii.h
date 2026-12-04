@@ -76,6 +76,9 @@ int vicii_cmdline_options_init(void);
 struct raster_s *vicii_init(unsigned int flag);
 struct video_canvas_s *vicii_get_canvas(void);
 
+/* x64sc CPU turbo: the next register stores happen at pixel \a pixel (0..7) of the current cycle, -1: normal */
+void vicii_store_subpixel(int pixel);
+
 void vicii_reset(void);
 void vicii_set_light_pen(CLOCK mclk, int state);
 void vicii_trigger_light_pen(CLOCK mclk);

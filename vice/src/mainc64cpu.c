@@ -57,6 +57,7 @@
 #include "snapshot.h"
 #include "traps.h"
 #include "types.h"
+#include "vicii.h"
 
 #ifndef EXIT_FAILURE
 #define EXIT_FAILURE 1
@@ -245,13 +246,20 @@ static void turbo_system_tick(void)
     maincpu_ba_low_flags &= ~MAINCPU_BA_LOW_VICII;
     maincpu_ba_low_flags |= vicii_cycle();
     maincpu_turbo_cycle = 0;
+    if (maincpu_turbo_rate) {
+        C64TURBO_NEXT_DIV();
+    }
 }
 
 /* Start of an I/O access: wait for a system cycle of its own, with BA high */
 static void turbo_bus_begin(int write)
 {
     if (maincpu_turbo_div > 1) {
-        if (maincpu_turbo_cycle > 0) {
+        /* U64-II: an access that arrives in the first half of a system cycle (phi1) still gets its phi2 and ends
+           with the cycle; later it waits for the next one. Measured: FABULA U64 aligns to the bus with a read of
+           $DE00, and its picture then starts where the machine shows it (04.12.2026). The U64 model of
+           vice-gsync waits for the next cycle in any case. */
+        if (c64turbo_u64ii ? maincpu_turbo_cycle >= maincpu_turbo_div / 2 : maincpu_turbo_cycle > 0) {
             turbo_system_tick();
         }
         if (maincpu_ba_low_flags) {
@@ -272,6 +280,15 @@ static uint8_t turbo_io_read(unsigned int addr, read_func_ptr_t *tab)
 {
     uint8_t value;
 
+    if (c64turbo_u64ii && maincpu_turbo_div > 1 && (addr & 0xfc00) == 0xd000) {
+        /* Ultimate 64-II: the VIC-II is inside the FPGA, reading it does not wait for the bus either. FABULA U64
+           polls $D012 and then aligns to the bus with a read of $DE00 (the cartridge port, a real bus access). */
+        if (!c64turbo_register_read(addr, &value)) {
+            value = tab[addr >> 8]((uint16_t)addr);
+        }
+        return value;
+    }
+
     turbo_bus_begin(0);
     if (!c64turbo_register_read(addr, &value)) {
         value = tab[addr >> 8]((uint16_t)addr);
@@ -284,6 +301,17 @@ static uint8_t turbo_io_read(unsigned int addr, read_func_ptr_t *tab)
 
 static void turbo_io_store(unsigned int addr, uint8_t value, store_func_ptr_t *tab)
 {
+    if (c64turbo_u64ii && maincpu_turbo_div > 1 && (addr & 0xfc00) == 0xd000) {
+        /* Ultimate 64-II: the VIC-II is inside the FPGA, a write does not wait for the 1 MHz bus. It lands at its
+           own pixel of the current cycle (8 pixels per system cycle). The quarter-cycle offset is measured: with it
+           the title of FABULA U64 matches an Ultimate 64-II edge for edge at 64 MHz (div 63, offset 15; 04.12.2026),
+           without it 82 %. */
+        vicii_store_subpixel((maincpu_turbo_cycle * 8 + maincpu_turbo_div / 4) / maincpu_turbo_div);
+        tab[addr >> 8]((uint16_t)addr, value);
+        vicii_store_subpixel(-1);
+        c64turbo_register_store(addr, value);
+        return;
+    }
     turbo_bus_begin(1);
     tab[addr >> 8]((uint16_t)addr, value);
     c64turbo_register_store(addr, value);

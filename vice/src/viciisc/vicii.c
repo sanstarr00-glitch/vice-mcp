@@ -255,6 +255,8 @@ raster_t *vicii_init(unsigned int flag)
     /* log_debug(LOG_DEFAULT, "vicii_init(%d)", flag); */
 
     vicii.log = log_open("VIC-II");
+    vicii.store_pixel = -1;             /* (the struct starts zeroed: pixel 0 would be a turbo store) */
+    vicii.sub_n = 0;
 
     vicii_chip_model_init();
 
@@ -305,6 +307,9 @@ void vicii_reset(void)
     vicii.vborder = 1;
     vicii.set_vborder = 1;
     vicii.main_border = 1;
+
+    vicii.store_pixel = -1;
+    vicii.sub_n = 0;
 
 }
 

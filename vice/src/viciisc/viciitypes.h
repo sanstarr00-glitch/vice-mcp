@@ -232,6 +232,14 @@ struct vicii_s {
     uint8_t last_color_reg;
     uint8_t last_color_value;
 
+    /* Colour register writes of a CPU turbo inside one cycle, each with its pixel 0..7 (vicii_store_subpixel()).
+       Without them only the last write of a cycle would count. */
+    int store_pixel;                    /* pixel of the store in progress, -1: none */
+    int sub_n;
+    uint8_t sub_reg[32];
+    uint8_t sub_value[32];
+    uint8_t sub_pixel[32];
+
     /* Last value read by VICII during phi1.  */
     uint8_t last_read_phi1;
 

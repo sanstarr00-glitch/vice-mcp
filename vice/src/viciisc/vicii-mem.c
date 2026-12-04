@@ -270,6 +270,14 @@ inline static void collision_store(const uint16_t addr, const uint8_t value)
 inline static void color_reg_store(uint16_t addr, uint8_t value)
 {
     vicii.regs[addr] = value;
+    if (vicii.store_pixel >= 0 && vicii.sub_n < 32) {
+        /* a write of the CPU turbo in the middle of the cycle: it counts from its own pixel on */
+        vicii.sub_reg[vicii.sub_n] = (uint8_t)addr;
+        vicii.sub_value[vicii.sub_n] = value;
+        vicii.sub_pixel[vicii.sub_n] = (uint8_t)vicii.store_pixel;
+        vicii.sub_n++;
+        return;
+    }
     vicii.last_color_reg = (uint8_t)(addr);
     vicii.last_color_value = value;
 }

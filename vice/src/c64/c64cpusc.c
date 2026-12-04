@@ -57,6 +57,9 @@ int maincpu_ba_low_flags = 0;
         if (maincpu_turbo_div == 1                                   \
             || ++maincpu_turbo_cycle >= maincpu_turbo_div) {         \
             maincpu_turbo_cycle = 0;                                 \
+            if (maincpu_turbo_rate) {                                \
+                C64TURBO_NEXT_DIV();                                 \
+            }                                                        \
             maincpu_clk++;                                           \
             maincpu_ba_low_flags &= ~MAINCPU_BA_LOW_VICII;           \
             maincpu_ba_low_flags |= vicii_cycle();                   \

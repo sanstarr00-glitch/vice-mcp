@@ -1553,3 +1553,8 @@ int vicii_dump(void)
 */
     return 0;
 }
+
+/* the CPU turbo's sub-cycle stores (mainc64cpu.c) are drawn by the cycle-exact VIC-II (viciisc) only */
+void vicii_store_subpixel(int pixel)
+{
+}
