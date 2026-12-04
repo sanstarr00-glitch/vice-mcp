@@ -45,6 +45,7 @@
 #include "interrupt.h"
 #include "log.h"
 #include "machine.h"
+#include "c64turbo.h"
 #include "mainc64cpu.h"
 #include "maincpu.h"
 #include "mainlock.h"
@@ -192,20 +193,102 @@ static void maincpu_steal_cycles(void)
     }
 }
 
+/* ------------------------------------------------------------------------- */
+/*
+ * CPU turbo, Ultimate 64 style (settings, registers, snapshot: c64/c64turbo.c)
+ *
+ * The CPU does maincpu_turbo_div cycles per system cycle (see CLK_INC in
+ * c64cpusc.c). Each I/O access waits for the start of the next system cycle
+ * with BA high, and takes the whole cycle. With badline timing (the default)
+ * the CPU also halts while the VIC-II holds BA low.
+ */
+
+#define TURBO_IO(addr) C64TURBO_IO(addr)
+
+/* Halt the CPU while BA is low (VIC-II), and do pending REU DMA */
+static void check_ba_now(void)
+{
+    CLOCK old_maincpu_clk = maincpu_clk;
+
+    maincpu_steal_cycles();
+#if defined (DEBUG) || defined (FEATURE_CPUMEMHISTORY)
+    if (debug_clk == old_maincpu_clk) {
+        debug_clk = maincpu_clk;
+    }
+#endif
+
+    stolen_cycles += maincpu_clk - old_maincpu_clk;
+
+    if (maincpu_clk != old_maincpu_clk) {
+        /* the CPU goes on at the start of a system cycle */
+        maincpu_turbo_cycle = 0;
+    }
+}
+
 inline static void check_ba(void)
 {
     if (maincpu_ba_low_flags) {
-        CLOCK old_maincpu_clk = maincpu_clk;
-
-        maincpu_steal_cycles();
-#if defined (DEBUG) || defined (FEATURE_CPUMEMHISTORY)
-        if (debug_clk == old_maincpu_clk) {
-            debug_clk = maincpu_clk;
+        /* in turbo without badline timing, BA only stops accesses on the 1 MHz bus */
+        if (c64turbo_badlines || (maincpu_ba_low_flags & MAINCPU_BA_LOW_REU)) {
+            check_ba_now();
         }
-#endif
-
-        stolen_cycles += maincpu_clk - old_maincpu_clk;
     }
+}
+
+/* Advance the system clock to the next cycle without a CPU cycle */
+static void turbo_system_tick(void)
+{
+    while (maincpu_clk >= alarm_context_next_pending_clk(maincpu_alarm_context)) {
+        alarm_context_dispatch(maincpu_alarm_context, maincpu_clk);
+    }
+    maincpu_clk++;
+    maincpu_ba_low_flags &= ~MAINCPU_BA_LOW_VICII;
+    maincpu_ba_low_flags |= vicii_cycle();
+    maincpu_turbo_cycle = 0;
+}
+
+/* Start of an I/O access: wait for a system cycle of its own, with BA high */
+static void turbo_bus_begin(int write)
+{
+    if (maincpu_turbo_div > 1) {
+        if (maincpu_turbo_cycle > 0) {
+            turbo_system_tick();
+        }
+        if (maincpu_ba_low_flags) {
+            check_ba_now();
+        }
+    } else if (!write) {
+        check_ba();
+    }
+}
+
+/* End of an I/O access: the CPU cycle after it ends the system cycle */
+static void turbo_bus_end(void)
+{
+    maincpu_turbo_cycle = (maincpu_turbo_div > 1) ? maincpu_turbo_div - 1 : 0;
+}
+
+static uint8_t turbo_io_read(unsigned int addr, read_func_ptr_t *tab)
+{
+    uint8_t value;
+
+    turbo_bus_begin(0);
+    if (!c64turbo_register_read(addr, &value)) {
+        value = tab[addr >> 8]((uint16_t)addr);
+    }
+    c64turbo_iec_access(addr);
+    turbo_bus_end();
+
+    return value;
+}
+
+static void turbo_io_store(unsigned int addr, uint8_t value, store_func_ptr_t *tab)
+{
+    turbo_bus_begin(1);
+    tab[addr >> 8]((uint16_t)addr, value);
+    c64turbo_register_store(addr, value);
+    c64turbo_iec_access(addr);
+    turbo_bus_end();
 }
 
 #ifdef FEATURE_CPUMEMHISTORY
@@ -262,18 +345,30 @@ inline static void memmap_mem_update(unsigned int addr, int write, int dummy)
 static void memmap_mem_store(unsigned int addr, unsigned int value)
 {
     memmap_mem_update(addr, 1, 0);
+    if (TURBO_IO(addr)) {
+        turbo_io_store(addr, (uint8_t)value, _mem_write_tab_ptr);
+        return;
+    }
     (*_mem_write_tab_ptr[(addr) >> 8])((uint16_t)(addr), (uint8_t)(value));
 }
 
 static void memmap_mem_store_dummy(unsigned int addr, unsigned int value)
 {
     memmap_mem_update(addr, 1, 1);
+    if (TURBO_IO(addr)) {
+        turbo_io_store(addr, (uint8_t)value, _mem_write_tab_ptr_dummy);
+        return;
+    }
     (*_mem_write_tab_ptr_dummy[(addr) >> 8])((uint16_t)(addr), (uint8_t)(value));
 }
 
 /* read byte, check BA and mark as read */
 static uint8_t memmap_mem_read(unsigned int addr)
 {
+    if (TURBO_IO(addr)) {
+        memmap_mem_update(addr, 0, 0);
+        return turbo_io_read(addr, _mem_read_tab_ptr);
+    }
     check_ba();
     memmap_mem_update(addr, 0, 0);
     return (*_mem_read_tab_ptr[(addr) >> 8])((uint16_t)(addr));
@@ -281,6 +376,10 @@ static uint8_t memmap_mem_read(unsigned int addr)
 
 static uint8_t memmap_mem_read_dummy(unsigned int addr)
 {
+    if (TURBO_IO(addr)) {
+        memmap_mem_update(addr, 0, 1);
+        return turbo_io_read(addr, _mem_read_tab_ptr_dummy);
+    }
     check_ba();
     memmap_mem_update(addr, 0, 1);
     return (*(_mem_read_tab_ptr_dummy[(addr) >> 8]))((uint16_t)(addr));
@@ -359,20 +458,44 @@ static uint8_t memmap_mem_read_dummy(unsigned int addr)
 
 inline static uint8_t mem_read_check_ba(unsigned int addr)
 {
+    if (TURBO_IO(addr)) {
+        return turbo_io_read(addr, _mem_read_tab_ptr);
+    }
     check_ba();
     return (*_mem_read_tab_ptr[(addr) >> 8])((uint16_t)(addr));
 }
 
 inline static uint8_t mem_read_check_ba_dummy(unsigned int addr)
 {
+    if (TURBO_IO(addr)) {
+        return turbo_io_read(addr, _mem_read_tab_ptr_dummy);
+    }
     check_ba();
     return (*(_mem_read_tab_ptr_dummy[(addr) >> 8]))((uint16_t)(addr));
+}
+
+inline static void mem_store_turbo(unsigned int addr, uint8_t value)
+{
+    if (TURBO_IO(addr)) {
+        turbo_io_store(addr, value, _mem_write_tab_ptr);
+        return;
+    }
+    (*_mem_write_tab_ptr[(addr) >> 8])((uint16_t)(addr), value);
+}
+
+inline static void mem_store_turbo_dummy(unsigned int addr, uint8_t value)
+{
+    if (TURBO_IO(addr)) {
+        turbo_io_store(addr, value, _mem_write_tab_ptr_dummy);
+        return;
+    }
+    (*_mem_write_tab_ptr_dummy[(addr) >> 8])((uint16_t)(addr), value);
 }
 
 #ifndef STORE
 #define STORE(addr, value) \
     if (reu_dma_triggered == 0) { \
-        (*_mem_write_tab_ptr[(addr) >> 8])((uint16_t)(addr), (uint8_t)(value)); \
+        mem_store_turbo((addr), (uint8_t)(value)); \
         if (addr == 0xff00) { \
             reu_dma(-1); \
         } \
@@ -382,7 +505,7 @@ inline static uint8_t mem_read_check_ba_dummy(unsigned int addr)
 
 #ifndef STORE_DUMMY
 #define STORE_DUMMY(addr, value) \
-    (*_mem_write_tab_ptr_dummy[(addr) >> 8])((uint16_t)(addr), (uint8_t)(value)); \
+    mem_store_turbo_dummy((addr), (uint8_t)(value)); \
     if (addr == 0xff00) { \
         reu_dma_triggered = reu_dma(-1); \
     }
@@ -642,6 +765,9 @@ static void cpu_reset(void)
     }
 
     maincpu_clk = 6; /* # of clock cycles needed for RESET.  */
+
+    /* the turbo back to its settings (and to 1 MHz in "enable bit" mode) */
+    c64turbo_reset();
 
     /* CPU specific extra reset routine, currently only used
        for 8502 fast mode refresh cycle. */
