@@ -76,6 +76,13 @@ libc64cart_a_SOURCES = \
 	daa.h \
 	debugcart.c \
 	debugcart.h \
+	ultimate_uci.c \
+	ultimate_uci.h \
+	ultimate_uci_target.h \
+	ultimate_uci_sock.h \
+	ultimate_uci_dos.c \
+	ultimate_uci_net.c \
+	ultimate_uci_http.c \
 	delaep256.c \
 	delaep256.h \
 	delaep64.c \

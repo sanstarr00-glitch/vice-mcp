@@ -153,6 +153,7 @@
 #include "settings_speed.h"
 #include "settings_supersnapshotv5.h"
 #include "settings_tapeport.h"
+#include "settings_ultimateuci.h"
 #include "settings_ultimem.h"
 #include "settings_userport.h"
 #include "settings_vfli.h"
@@ -349,20 +350,23 @@ static ui_settings_tree_node_t c64_cartridges[] = {
     { CARTRIDGE_NAME_SUPER_SNAPSHOT_V5,
       "super-snapshot-v5",
       settings_supersnapshotv5_widget_create, NULL },
-#ifdef HAVE_RAWNET
 
     UI_SETTINGS_SEPARATOR,
 
     /* Network Expansions */
 
+#ifdef HAVE_RAWNET
     { CARTRIDGE_NAME_ETHERNETCART,
       "ethernet-cart",
       settings_ethernetcart_widget_create, NULL },
     { CARTRIDGE_NAME_RRNETMK3,
       "rrnetmk3",
       settings_rrnetmk3_widget_create, NULL },
-
 #endif
+    { CARTRIDGE_NAME_ULTIMATE_UCI,
+      "ultimate-uci",
+      settings_ultimateuci_widget_create, NULL },
+
     UI_SETTINGS_SEPARATOR,
 
     /* Storage Host Adapters */
@@ -623,11 +627,11 @@ static ui_settings_tree_node_t c128_cartridges[] = {
     { CARTRIDGE_NAME_SUPER_SNAPSHOT,
       "super-snapshot-v5",
       settings_supersnapshotv5_widget_create, NULL },
-#ifdef HAVE_RAWNET
     UI_SETTINGS_SEPARATOR,
 
     /* Network Expansions */
 
+#ifdef HAVE_RAWNET
     { CARTRIDGE_NAME_ETHERNETCART,
       "ethernet-cart",
       settings_ethernetcart_widget_create, NULL },
@@ -635,6 +639,9 @@ static ui_settings_tree_node_t c128_cartridges[] = {
       "rrnetmk3",
       settings_rrnetmk3_widget_create, NULL },
 #endif
+    { CARTRIDGE_NAME_ULTIMATE_UCI,
+      "ultimate-uci",
+      settings_ultimateuci_widget_create, NULL },
     UI_SETTINGS_SEPARATOR,
 
     /* Storage Host Adapters */

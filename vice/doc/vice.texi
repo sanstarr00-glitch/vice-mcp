@@ -13191,6 +13191,37 @@ Integer specifying which YM chip is emulated.
 @item SFXSoundSampler
 Boolean specifying whether the SFX Sound Sampler should be emulated or not.
 
+@vindex UltimateUCI
+@item UltimateUCI
+Boolean specifying whether the Command Interface of the Ultimate 64 / C64 Ultimate / Ultimate II+ is emulated at
+$DF1C-$DF1F (x64, x64sc and x128 only): the DOS target's IDENTIFY and GET_TIME (the host's local time), the network
+target (TCP and UDP sockets of the host) and the HTTP target (plain HTTP/1.1 from the host). Programs then reach the host's
+network: see @code{UltimateUCIAllow}. The registers mask the REU's last four registers, as on the real device.
+
+@vindex UltimateUCIAllow
+@item UltimateUCIAllow
+String: a comma-separated list of the IPv4 addresses and CIDR ranges programs may connect to through the Command
+Interface, e.g. @code{127.0.0.1,192.168.1.0/24} (at most 16 entries); empty: anywhere. A refused connect answers
+as a refused one on the real device. It limits outgoing connections only: the Command Interface has no way to
+accept incoming ones, so nothing on the network can connect to the emulated C64.
+
+@vindex UltimateUCIFirmware
+@item UltimateUCIFirmware
+Integer specifying the firmware to behave like where they differ.
+(0: the released firmware, C64 Ultimate 1.2.1 and Ultimate II+ 3.15a (default), 1: the firmware development
+source as of git commit 40188c7, 2026-11-22)
+
+@vindex UltimateUCIInterfaces
+@item UltimateUCIInterfaces
+Integer specifying the network interfaces the Command Interface reports.
+(0: Ethernet (default), 1: Ethernet and Wi-Fi, both with the host's address, 2: Wi-Fi; programs then see
+the Ethernet interface without an address, as on a C64 Ultimate)
+
+@vindex UltimateUCIRealTiming
+@item UltimateUCIRealTiming
+Boolean: match real hardware timing, as measured on a C64 Ultimate and an Ultimate II+ (default), or answer
+without added delays (network waits remain).
+
 @end table
 
 
@@ -13362,6 +13393,36 @@ as described at @uref{https://a1bert.kapsi.fi/Dev/burst/}, with the wire to
 the tape port cut
 (@code{BurstMod}).
 (0: None, 1: CIA-1, 2: CIA-2)
+
+@findex -ultimateuci, +ultimateuci
+@item -ultimateuci
+@itemx +ultimateuci
+Enable/disable the Ultimate Command Interface at $DF1C
+(@code{UltimateUCI=1}, @code{UltimateUCI=0}).
+
+@findex -ultimateuciallow
+@item -ultimateuciallow <list>
+Let programs connect (outgoing only) to these IPv4 addresses and CIDR ranges only, e.g. 127.0.0.1,192.168.1.0/24
+(empty: anywhere)
+(@code{UltimateUCIAllow}).
+
+@findex -ultimateuciif
+@item -ultimateuciif <0-2>
+Network interfaces the Command Interface reports
+(@code{UltimateUCIInterfaces}).
+(0: Ethernet, 1: Ethernet and Wi-Fi, 2: Wi-Fi)
+
+@findex -ultimateucifirmware
+@item -ultimateucifirmware <0-1>
+Firmware the Command Interface behaves like
+(@code{UltimateUCIFirmware}).
+(0: released firmware, C64 Ultimate 1.2.1 and Ultimate II+ 3.15a, 1: the development source, git 40188c7)
+
+@findex -ultimateucirealtiming, +ultimateucirealtiming
+@item -ultimateucirealtiming
+@itemx +ultimateucirealtiming
+Match real hardware timing / no added delays
+(@code{UltimateUCIRealTiming=1}, @code{UltimateUCIRealTiming=0}).
 
 @end table
 

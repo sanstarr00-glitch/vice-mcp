@@ -76,6 +76,7 @@
 #include "comal80.h"
 #include "capture.h"
 #include "debugcart.h"
+#include "ultimate_uci.h"
 #include "delaep256.h"
 #include "delaep64.h"
 #include "delaep7x8.h"
@@ -555,6 +556,10 @@ int cart_cmdline_options_init(void)
         return -1;
     }
 
+    if (ultimate_uci_cmdline_options_init() < 0) {
+        return -1;
+    }
+
     if (machine_class == VICE_MACHINE_C64 || machine_class == VICE_MACHINE_C64SC) {
         if (cpmcart_cmdline_options_init() < 0) {
             return -1;
@@ -622,6 +627,10 @@ int cart_resources_init(void)
         return -1;
     }
 
+    if (ultimate_uci_resources_init() < 0) {
+        return -1;
+    }
+
     if (machine_class == VICE_MACHINE_C64 || machine_class == VICE_MACHINE_C64SC) {
         if (cpmcart_resources_init() < 0) {
             return -1;
@@ -633,6 +642,7 @@ int cart_resources_init(void)
 
 void cart_resources_shutdown(void)
 {
+    ultimate_uci_resources_shutdown();
     /* "IO Slot" */
     digimax_resources_shutdown();
     ds12c887rtc_resources_shutdown();
@@ -1668,6 +1678,7 @@ void cart_detach_all(void)
 {
     DBG(("CART: detach all"));
     debugcart_detach();
+    ultimate_uci_detach();
     /* "slot 0" */
     tpi_detach();
     magicvoice_detach();
@@ -2059,6 +2070,7 @@ void cart_init(void)
     midi_init();
 #endif
     reu_init();
+    ultimate_uci_init();
     /* sfx sound expander */
     /* sfx sound sampler */
 #ifdef HAVE_RAWNET
@@ -2392,6 +2404,10 @@ void cartridge_reset(void)
     cart_unset_alarms();
 
     cart_reset_memptr();
+
+    if (ultimate_uci_cart_enabled()) {
+        ultimate_uci_reset();
+    }
 
     /* "IO Slot" */
     if (digimax_cart_enabled()) {
@@ -3424,6 +3440,11 @@ int cartridge_snapshot_write_modules(struct snapshot_s *s)
                 case CARTRIDGE_DEBUGCART:
                     /* do nothing */
                     break;
+                case CARTRIDGE_ULTIMATE_UCI:
+                    if (ultimate_uci_snapshot_write_module(s) < 0) {
+                        return -1;
+                    }
+                    break;
 
                 /* "Slot 0" */
                 case CARTRIDGE_CPM:
@@ -4048,6 +4069,11 @@ int cartridge_snapshot_read_modules(struct snapshot_s *s)
                 /* "Debug" */
                 case CARTRIDGE_DEBUGCART:
                     /* do nothing */
+                    break;
+                case CARTRIDGE_ULTIMATE_UCI:
+                    if (ultimate_uci_snapshot_read_module(s) < 0) {
+                        goto fail2;
+                    }
                     break;
 
                 /* "Slot 0" */

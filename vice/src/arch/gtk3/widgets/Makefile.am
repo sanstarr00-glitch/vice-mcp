@@ -123,6 +123,7 @@ libwidgets_a_SOURCES = \
 	settings_dqbb.c \
 	settings_drive.c \
 	settings_ds12c887.c \
+	settings_ultimateuci.c \
 	settings_easyflash.c \
 	settings_environment.c \
 	settings_ethernet.c \
@@ -300,6 +301,7 @@ EXTRA_DIST = \
 	settings_dqbb.h \
 	settings_drive.h \
 	settings_ds12c887.h \
+	settings_ultimateuci.h \
 	settings_easyflash.h \
 	settings_environment.h \
 	settings_ethernet.h \
