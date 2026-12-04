@@ -2069,7 +2069,13 @@ void ui_display_main_window(int index)
     }
 
 #ifdef MACOS_COMPILE
-    macos_activate_application_workaround();
+    /* Not when started minimized: activating would still steal the
+     * keyboard focus from whatever the user is typing in, although the
+     * window itself stays in the Dock. Automated test runs start VICE
+     * with -minimized for exactly that reason. */
+    if (!ui_resources.start_minimized) {
+        macos_activate_application_workaround();
+    }
 #endif
 
     /* Queue up a redraw opportunity each frame */
