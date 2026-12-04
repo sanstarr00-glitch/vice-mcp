@@ -884,13 +884,40 @@ static palette_t *video_load_palette(const video_cbm_palette_t *p,
     return palette;
 }
 
+/* A palette set at run time by the emulated machine (the Ultimate 64's SET_PALETTE), for one canvas; it wins over
+   the internal and the external palette until it is taken back. */
+static struct video_canvas_s *override_canvas = NULL;
+static palette_t *override_palette = NULL;
+
+int video_color_set_override(struct video_canvas_s *canvas, const uint8_t *rgb, unsigned int num_entries)
+{
+    unsigned int i;
+
+    if (override_palette != NULL) {
+        palette_free(override_palette);
+        override_palette = NULL;
+    }
+    override_canvas = NULL;
+    if (rgb != NULL && canvas != NULL) {
+        override_palette = palette_create(num_entries, NULL);
+        for (i = 0; i < num_entries; i++) {
+            override_palette->entries[i].red = rgb[i * 3];
+            override_palette->entries[i].green = rgb[i * 3 + 1];
+            override_palette->entries[i].blue = rgb[i * 3 + 2];
+        }
+        override_canvas = canvas;
+    }
+    return video_color_update_palette(canvas);
+}
+
 /* Calculate or load a palette, depending on configuration.  */
 int video_color_update_palette(struct video_canvas_s *canvas)
 {
-    palette_t *palette;
+    palette_t *palette = NULL;
     video_ycbcr_palette_t *ycbcr;
     video_resources_t *video_resources;
     int video;
+    int override_used = 0;
 
     DBG(("video_color_update_palette canvas: %p", (void*)canvas));
 
@@ -927,10 +954,22 @@ int video_color_update_palette(struct video_canvas_s *canvas)
     ));
 #endif
 
-    if (canvas->videoconfig->external_palette) {
+    if (override_palette != NULL && canvas == override_canvas
+        && override_palette->num_entries == canvas->videoconfig->cbm_palette->num_entries) {
+        /* a palette the running program set (Ultimate SET_PALETTE): it counts like an external one */
+        unsigned int i;
+        palette = palette_create(override_palette->num_entries, NULL);
+        for (i = 0; i < palette->num_entries; i++) {
+            palette->entries[i].red = override_palette->entries[i].red;
+            palette->entries[i].green = override_palette->entries[i].green;
+            palette->entries[i].blue = override_palette->entries[i].blue;
+        }
+        override_used = 1;
+    } else if (canvas->videoconfig->external_palette) {
         palette = video_load_palette(canvas->videoconfig->cbm_palette,
                                      canvas->videoconfig->external_palette_name);
-
+    }
+    if (override_used || canvas->videoconfig->external_palette) {
         if (!palette) {
             /* loading the external palette did not work (file not found?), so
                disable the external palette and use the internal palette instead */
@@ -951,7 +990,7 @@ int video_color_update_palette(struct video_canvas_s *canvas)
     }
     /* Use calculated internal palette. Don't put this into an "else" block, so
        it can be used as fallback when the above fails. */
-    if (canvas->videoconfig->external_palette == 0) {
+    if (!override_used && canvas->videoconfig->external_palette == 0) {
         video_calc_gammatable(&canvas->videoconfig->color_tables, video_resources, video);
         ycbcr = video_ycbcr_palette_create(canvas->videoconfig->cbm_palette->num_entries);
         video_cbm_palette_to_ycbcr(canvas->videoconfig->cbm_palette, ycbcr, video);

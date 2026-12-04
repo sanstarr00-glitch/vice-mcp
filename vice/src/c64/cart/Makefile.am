@@ -80,6 +80,7 @@ libc64cart_a_SOURCES = \
 	ultimate_uci.h \
 	ultimate_uci_target.h \
 	ultimate_uci_sock.h \
+	ultimate_uci_control.c \
 	ultimate_uci_dos.c \
 	ultimate_uci_net.c \
 	ultimate_uci_http.c \

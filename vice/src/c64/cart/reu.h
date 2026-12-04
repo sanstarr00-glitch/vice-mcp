@@ -49,6 +49,9 @@ void reu_ba_register(reu_ba_check_callback_t *ba_check,
                      int *ba_var, int ba_mask);
 
 void reu_reset(void);
+
+/* host access to the REU memory (Ultimate DOS LOAD_REU/SAVE_REU): bytes copied */
+unsigned int reu_host_copy(unsigned int addr, uint8_t *buf, unsigned int len, int to_reu);
 int reu_dma(int immed);
 void reu_dma_start(void);
 void reu_detach(void);

@@ -71,6 +71,13 @@ void uci_reply_string(const char *s);
  */
 void uci_reply_done(const char *status);
 
+/** \brief  End the current block here (optional)
+
+ * The bytes added after this call go into the next block, as the firmware's DOS sends one directory entry per
+ * block (READ_DIR). Blocks are still cut at the block size.
+ */
+void uci_reply_block_end(void);
+
 /** \brief  Status of the later blocks (optional, before uci_reply_done())
  *
  * A reply longer than one block then carries uci_reply_done()'s status in its first block and this one in every
@@ -163,5 +170,9 @@ extern const uci_target_t uci_target_dos1;
 extern const uci_target_t uci_target_dos2;
 extern const uci_target_t uci_target_net;
 extern const uci_target_t uci_target_http;
+extern const uci_target_t uci_target_control;
+
+/** \brief  Host folder the DOS targets show as "/" (UltimateUCIDosRoot; empty: no file commands) */
+const char *uci_dos_root(void);
 
 #endif  /* VICE_ULTIMATE_UCI_TARGET_H */

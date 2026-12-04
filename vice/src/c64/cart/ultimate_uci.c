@@ -70,6 +70,7 @@
 static const uci_target_t * const targets[] = {
     &uci_target_dos1,       /* $01 Ultimate DOS */
     &uci_target_dos2,       /* $02 Ultimate DOS, second instance */
+    &uci_target_control,    /* $04 control: palette, hardware info */
 #ifdef HAVE_NETWORK
     &uci_target_net,        /* $03 network */
     &uci_target_http,       /* $06 HTTP */
@@ -129,6 +130,20 @@ static int firmware = UCI_FW_RELEASED;
 /* UltimateUCIRealTiming: commands stay "command busy" at least as long as on a C64 Ultimate (measured), and an idle
    network READ waits its 40 ms; off: every command answers after UCI_LATENCY, an idle READ at once */
 static int real_timing = 1;
+
+/* UltimateUCIDosRoot: the host folder the DOS targets show as "/" (empty: the file commands are unknown, as before) */
+static char *dos_root = NULL;
+
+static int set_dos_root(const char *val, void *param)
+{
+    util_string_set(&dos_root, val ? val : "");
+    return 0;
+}
+
+const char *uci_dos_root(void)
+{
+    return dos_root ? dos_root : "";
+}
 
 static int set_real_timing(int val, void *param)
 {
@@ -288,6 +303,9 @@ static int have_later = 0;
 static int streamed = 0;                /* uci_reply_streamed() */
 static unsigned int block_size = UCI_DATA_QUEUE_SIZE;   /* uci_reply_block_size() */
 static int data_stuck = 0;              /* the gateware's response pointer stopped at the buffer's end */
+static unsigned int *bounds = NULL;     /* uci_reply_block_end(): reply offsets where a block ends */
+static unsigned int bounds_n = 0;
+static unsigned int bounds_size = 0;
 static int stat_stuck = 0;              /* the same for the status buffer */
 
 /* the queues the C64 reads */
@@ -313,8 +331,21 @@ static void reply_reset(void)
     have_later = 0;
     streamed = 0;
     block_size = UCI_DATA_QUEUE_SIZE;
+    bounds_n = 0;
     data_stuck = 0;
     stat_stuck = 0;
+}
+
+void uci_reply_block_end(void)
+{
+    if (reply_ready || reply_len == 0 || (bounds_n && bounds[bounds_n - 1] == reply_len)) {
+        return;
+    }
+    if (bounds_n == bounds_size) {
+        bounds_size = bounds_size ? bounds_size * 2 : 64;
+        bounds = lib_realloc(bounds, bounds_size * sizeof(*bounds));
+    }
+    bounds[bounds_n++] = reply_len;
 }
 
 void uci_reply_min_time_us(unsigned long us)
@@ -454,6 +485,17 @@ static void deliver_block(void)
     hs_acc = 0;                                 /* HANDSHAKE_ACCEPT_NEXTDATA */
     if (n > block_size) {
         n = block_size;
+    }
+    {
+        unsigned int i;
+        for (i = 0; i < bounds_n; i++) {        /* uci_reply_block_end() */
+            if (bounds[i] > reply_sent) {
+                if (bounds[i] - reply_sent < n) {
+                    n = bounds[i] - reply_sent;
+                }
+                break;
+            }
+        }
     }
     if (n) {
         memcpy(data_queue, reply + reply_sent, n);
@@ -945,6 +987,8 @@ static const resource_int_t resources_i[] = {
 static const resource_string_t resources_s[] = {
     { "UltimateUCIAllow", "", RES_EVENT_NO, NULL,
       &allow_string, set_allow, NULL },
+    { "UltimateUCIDosRoot", "", RES_EVENT_NO, NULL,
+      &dos_root, set_dos_root, NULL },
     RESOURCE_STRING_LIST_END
 };
 
@@ -961,6 +1005,11 @@ void ultimate_uci_resources_shutdown(void)
     targets_shutdown();
     lib_free(allow_string);
     allow_string = NULL;
+    lib_free(dos_root);
+    dos_root = NULL;
+    lib_free(bounds);
+    bounds = NULL;
+    bounds_n = bounds_size = 0;
     lib_free(reply);
     reply = NULL;
     reply_size = 0;
@@ -993,6 +1042,9 @@ static const cmdline_option_t cmdline_options[] =
       NULL, NULL, "UltimateUCIInterfaces", NULL,
       "<0-2>", "Network interfaces the Ultimate reports: 0 Ethernet (default), 1 Ethernet + Wi-Fi,"
        " 2 Wi-Fi (an Ethernet interface without an address, as on a C64 Ultimate)" },
+    { "-ultimateucidosroot", SET_RESOURCE, CMDLINE_ATTRIB_NEED_ARGS,
+      NULL, NULL, "UltimateUCIDosRoot", NULL,
+      "<folder>", "Ultimate DOS: host folder shown as \"/\" (files, directories, LOAD_REU/SAVE_REU; empty: none)" },
     CMDLINE_LIST_END
 };
 

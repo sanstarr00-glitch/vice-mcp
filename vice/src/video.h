@@ -321,6 +321,8 @@ typedef struct video_cbm_palette_s {
 
 void video_color_palette_internal(struct video_canvas_s *canvas, struct video_cbm_palette_s *cbm_palette);
 int video_color_update_palette(struct video_canvas_s *canvas);
+/* a palette set by the machine at run time (num_entries RGB triples), NULL: back to the configured one */
+int video_color_set_override(struct video_canvas_s *canvas, const uint8_t *rgb, unsigned int num_entries);
 void video_color_palette_free(struct palette_s *palette);
 
 #endif

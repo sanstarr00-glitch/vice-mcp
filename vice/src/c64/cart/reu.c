@@ -304,6 +304,24 @@ static int reu_size_kb = 0;
 /*! \brief Filename of the REU image.  */
 static char *reu_filename = NULL;
 
+/* The Ultimate's DOS target loads files straight into the REU memory and saves from it (LOAD_REU, SAVE_REU,
+   ultimate_uci_dos.c). Only within the configured size: VICE has no memory behind it. */
+unsigned int reu_host_copy(unsigned int addr, uint8_t *buf, unsigned int len, int to_reu)
+{
+    if (!reu_enabled || reu_ram == NULL || addr >= reu_size) {
+        return 0;
+    }
+    if (len > reu_size - addr) {
+        len = reu_size - addr;
+    }
+    if (to_reu) {
+        memcpy(reu_ram + addr, buf, len);
+    } else {
+        memcpy(buf, reu_ram + addr, len);
+    }
+    return len;
+}
+
 int reu_cart_enabled(void)
 {
     return reu_enabled;
